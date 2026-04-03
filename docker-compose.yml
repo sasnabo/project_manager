@@ -1,0 +1,43 @@
+services:
+  app:
+    build:
+      context: .
+      args:
+        HTTP_PROXY:  http://proxy.tky.lightwell.co.jp:8080
+        HTTPS_PROXY: http://proxy.tky.lightwell.co.jp:8080
+        NO_PROXY:    127.0.0.1,localhost,::1,.local
+
+    ports:
+      - "3000:3000"
+
+    volumes:
+      - .:/app
+      - /app/node_modules
+
+    environment:
+      - NODE_ENV=development
+      - DATABASE_URL=postgresql://postgres:password@postgres:5432/appdb
+
+    depends_on:
+      - postgres
+
+
+  postgres:
+    image: postgres:16
+
+    restart: always
+
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: appdb
+
+    ports:
+      - "5432:5432"
+
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+
+
+volumes:
+  postgres-data:

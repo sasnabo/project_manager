@@ -1,0 +1,4 @@
+name,description,customer_id,start_date,end_date,delivery_date,created_by,archived
+Project A,First project,,2026-04-01,2026-04-30,2026-05-10,550e8400-e29b-41d4-a716-446655440000,false
+Project B,Second project,,2026-05-01,2026-05-31,2026-06-10,550e8400-e29b-41d4-a716-446655440000,false
+Project C,Test project,,2026-06-01,2026-06-30,2026-07-10,,false
