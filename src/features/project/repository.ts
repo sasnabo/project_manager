@@ -7,7 +7,7 @@ export const getAllProjects = createServerFn().handler(async () => {
   return db.select().from(projects)
 })
 
-export const getProjectById = createServerFn({ method: 'POST' })
+export const getProjectById = createServerFn({ method: 'GET' })
   .inputValidator((data: { id: string }) => data)
   .handler(async ({ data }) => {
     return db.select().from(projects).where(eq(projects.id, data.id))
