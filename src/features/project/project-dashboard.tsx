@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react'
+import type { ProjectMemberSummary } from '#/features/project-member/types'
+import { ProjectDashboardHub } from '#/features/project/project-dashboard-hub'
 import type { TicketWithConsumedHours } from '#/features/tichket/types'
 import type { Project } from '#/features/project/types'
 import {
@@ -17,6 +19,19 @@ const TICKET_STATUS_LABEL: Record<TicketWithConsumedHours['status'], string> =
     done: '完了',
     blocked: '保留',
   }
+
+const PROJECT_ROLE_LABEL: Record<ProjectMemberSummary['role'], string> = {
+  manager: 'マネージャー',
+  leader: 'リーダー',
+  member: 'メンバー',
+}
+
+const memberSummaryMetricCol =
+  'flex min-h-[3.5rem] flex-col justify-between gap-0.5 py-0.5'
+const memberSummaryMetricLabelClass =
+  'text-[9px] leading-3 text-muted-foreground'
+const memberSummaryMetricFooterClass =
+  'flex h-3 items-end justify-end text-[9px] leading-none tabular-nums text-muted-foreground'
 
 function formatDate(value: string | Date | null | undefined): string {
   if (value == null || value === '') return '—'
@@ -52,6 +67,28 @@ function formatHours(value: number): string {
   }).format(value)} h`
 }
 
+function formatCompletionRatio(done: number, total: number) {
+  if (total <= 0) return '—'
+  const pct = Math.round((done / total) * 100)
+  return `${done}/${total}（${pct}%）`
+}
+
+/** アバター用（アイコン未設定時は表示名の先頭2文字相当） */
+function memberDisplayInitials(displayName: string): string {
+  const t = displayName.normalize('NFKC').trim()
+  if (!t) return '?'
+  const chars = [...t]
+  if (chars.length >= 2) return `${chars[0]}${chars[1]}`
+  return `${chars[0]}${chars[0]}`
+}
+
+/** メンバー行用の完了表示（バーなし・コンパクト） */
+function formatCompletionCompact(done: number, total: number): string {
+  if (total <= 0) return '—'
+  const pct = Math.round((done / total) * 100)
+  return `${pct}%`
+}
+
 function statusClassName(status: TicketWithConsumedHours['status']): string {
   switch (status) {
     case 'todo':
@@ -79,6 +116,17 @@ function actualVsEstimateBarProps(
   return { value: 0, max: 1 }
 }
 
+/** メンバー稼働 vs 担当チケット想定合計。想定合計0で稼働ありは100%緑。 */
+function loggedVsAssignedEstimateBarProps(
+  logged: number,
+  assignedEstimateTotal: number,
+): { value: number; max: number } {
+  if (assignedEstimateTotal > 0)
+    return { value: logged, max: assignedEstimateTotal }
+  if (logged > 0) return { value: logged, max: logged }
+  return { value: 0, max: 1 }
+}
+
 function MetaRow({ label, value }: { label: string; value: ReactNode }) {
   return (
     <div className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:gap-3">
@@ -91,9 +139,11 @@ function MetaRow({ label, value }: { label: string; value: ReactNode }) {
 export function ProjectDashboard({
   project,
   tickets,
+  memberSummaries,
 }: {
   project: Project
   tickets: TicketWithConsumedHours[]
+  memberSummaries: ProjectMemberSummary[]
 }) {
   const overview =
     project.overview?.trim() ?? '概要はまだ登録されていません。'
@@ -113,6 +163,8 @@ export function ProjectDashboard({
           ID: {project.id}
         </p>
       </header>
+
+      <ProjectDashboardHub projectId={project.id} tickets={tickets} />
 
       <div className="grid gap-3 md:grid-cols-2">
         <Card className={cn(cardShell, 'h-full min-h-0')}>
@@ -148,7 +200,125 @@ export function ProjectDashboard({
         </Card>
       </div>
 
-      <Card className={cn(cardShell)}>
+      <Card
+        id="project-members"
+        className={cn(cardShell, 'scroll-mt-24')}
+      >
+        <CardHeader
+          className={cn(cardHead)}
+        >
+          <CardTitle className={cn(cardTitle, 'leading-none', 'border-b border-border pb-2')}>
+            メンバー
+          </CardTitle>
+        </CardHeader>
+        <CardContent className={cn(cardBody, 'pt-1 pb-4')}>
+          {memberSummaries.length === 0 ? (
+            <p className="text-sm text-muted-foreground">
+              このプロジェクトに登録されたメンバーはいません。
+            </p>
+          ) : (
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              {memberSummaries.map((m) => {
+                const hoursBar = loggedVsAssignedEstimateBarProps(
+                  m.loggedHours,
+                  m.assignedEstimateHoursTotal,
+                )
+                const initials = memberDisplayInitials(m.userName)
+                return (
+                  <div
+                    key={m.userId}
+                    className="flex min-w-0 items-stretch gap-2 rounded-md border border-border/70 bg-muted/20 px-2 py-1.5 dark:bg-muted/10"
+                  >
+                    <div
+                      className="flex size-8 shrink-0 self-center items-center justify-center rounded-full bg-primary/15 text-[11px] font-semibold text-primary"
+                      title={m.userName}
+                      aria-hidden
+                    >
+                      {initials}
+                    </div>
+                    <div className="min-w-0 flex-1 basis-18 self-center">
+                      <p
+                        className="truncate text-sm font-medium leading-tight text-foreground"
+                        title={m.userName}
+                      >
+                        {m.userName}
+                      </p>
+                      <p className="truncate text-[10px] leading-tight text-muted-foreground">
+                        {PROJECT_ROLE_LABEL[m.role]}
+                      </p>
+                    </div>
+                    <div
+                      className={cn(memberSummaryMetricCol, 'w-22 shrink-0')}
+                      title={
+                        m.assignedTicketCount > 0
+                          ? formatCompletionRatio(
+                              m.doneTicketCount,
+                              m.assignedTicketCount,
+                            )
+                          : undefined
+                      }
+                    >
+                      <p className={cn(memberSummaryMetricLabelClass, 'text-center')}>
+                        チケット消化率
+                      </p>
+                      <div className="flex min-h-[14px] flex-1 items-center justify-center">
+                        <span className="text-center text-xs font-semibold tabular-nums leading-none text-foreground">
+                          {m.assignedTicketCount > 0 ? (
+                            <>
+                              {m.doneTicketCount}/{m.assignedTicketCount} (
+                              {formatCompletionCompact(
+                                m.doneTicketCount,
+                                m.assignedTicketCount,
+                              )}
+                              )
+                            </>
+                          ) : (
+                            '—'
+                          )}
+                        </span>
+                      </div>
+                      <div
+                        className={memberSummaryMetricFooterClass}
+                        aria-hidden
+                      >
+                        &nbsp;
+                      </div>
+                    </div>
+                    <div
+                      className={cn(
+                        memberSummaryMetricCol,
+                        'min-w-0 flex-[1.25] basis-0',
+                      )}
+                    >
+                      <p className={memberSummaryMetricLabelClass}>
+                        稼働実績 / 稼働想定
+                      </p>
+                      <div className="flex min-h-[14px] flex-1 items-center">
+                        <ProgressBar
+                          className="h-1.5 w-full"
+                          value={hoursBar.value}
+                          max={hoursBar.max}
+                          aria-label={`${m.userName}の稼働 ${formatHours(m.loggedHours)}、担当想定合計 ${m.assignedEstimateHoursTotal > 0 ? formatHours(m.assignedEstimateHoursTotal) : 'なし'}`}
+                        />
+                      </div>
+                      <div className={memberSummaryMetricFooterClass}>
+                        <span className="truncate">
+                          {formatHours(m.loggedHours)}
+                          {m.assignedEstimateHoursTotal > 0
+                            ? ` / ${formatHours(m.assignedEstimateHoursTotal)}`
+                            : ' / 想定なし'}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      <Card id="project-tickets" className={cn(cardShell, 'scroll-mt-24')}>
         <CardHeader className={cardHead}>
           <CardTitle className={cardTitle}>チケット一覧</CardTitle>
         </CardHeader>

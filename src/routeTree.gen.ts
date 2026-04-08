@@ -11,6 +11,10 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ProjectsProjectIdRouteImport } from './routes/projects/$projectId'
+import { Route as ProjectsProjectIdWbsRouteImport } from './routes/projects/$projectId/wbs'
+import { Route as ProjectsProjectIdTicketsRouteImport } from './routes/projects/$projectId/tickets'
+import { Route as ProjectsProjectIdMembersRouteImport } from './routes/projects/$projectId/members'
+import { Route as ProjectsProjectIdGanttRouteImport } from './routes/projects/$projectId/gantt'
 import { Route as ProjectsProjectIdDashboardRouteImport } from './routes/projects/$projectId/dashboard'
 
 const IndexRoute = IndexRouteImport.update({
@@ -23,6 +27,28 @@ const ProjectsProjectIdRoute = ProjectsProjectIdRouteImport.update({
   path: '/projects/$projectId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProjectsProjectIdWbsRoute = ProjectsProjectIdWbsRouteImport.update({
+  id: '/wbs',
+  path: '/wbs',
+  getParentRoute: () => ProjectsProjectIdRoute,
+} as any)
+const ProjectsProjectIdTicketsRoute =
+  ProjectsProjectIdTicketsRouteImport.update({
+    id: '/tickets',
+    path: '/tickets',
+    getParentRoute: () => ProjectsProjectIdRoute,
+  } as any)
+const ProjectsProjectIdMembersRoute =
+  ProjectsProjectIdMembersRouteImport.update({
+    id: '/members',
+    path: '/members',
+    getParentRoute: () => ProjectsProjectIdRoute,
+  } as any)
+const ProjectsProjectIdGanttRoute = ProjectsProjectIdGanttRouteImport.update({
+  id: '/gantt',
+  path: '/gantt',
+  getParentRoute: () => ProjectsProjectIdRoute,
+} as any)
 const ProjectsProjectIdDashboardRoute =
   ProjectsProjectIdDashboardRouteImport.update({
     id: '/dashboard',
@@ -34,28 +60,58 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/projects/$projectId': typeof ProjectsProjectIdRouteWithChildren
   '/projects/$projectId/dashboard': typeof ProjectsProjectIdDashboardRoute
+  '/projects/$projectId/gantt': typeof ProjectsProjectIdGanttRoute
+  '/projects/$projectId/members': typeof ProjectsProjectIdMembersRoute
+  '/projects/$projectId/tickets': typeof ProjectsProjectIdTicketsRoute
+  '/projects/$projectId/wbs': typeof ProjectsProjectIdWbsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/projects/$projectId': typeof ProjectsProjectIdRouteWithChildren
   '/projects/$projectId/dashboard': typeof ProjectsProjectIdDashboardRoute
+  '/projects/$projectId/gantt': typeof ProjectsProjectIdGanttRoute
+  '/projects/$projectId/members': typeof ProjectsProjectIdMembersRoute
+  '/projects/$projectId/tickets': typeof ProjectsProjectIdTicketsRoute
+  '/projects/$projectId/wbs': typeof ProjectsProjectIdWbsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/projects/$projectId': typeof ProjectsProjectIdRouteWithChildren
   '/projects/$projectId/dashboard': typeof ProjectsProjectIdDashboardRoute
+  '/projects/$projectId/gantt': typeof ProjectsProjectIdGanttRoute
+  '/projects/$projectId/members': typeof ProjectsProjectIdMembersRoute
+  '/projects/$projectId/tickets': typeof ProjectsProjectIdTicketsRoute
+  '/projects/$projectId/wbs': typeof ProjectsProjectIdWbsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/projects/$projectId' | '/projects/$projectId/dashboard'
+  fullPaths:
+    | '/'
+    | '/projects/$projectId'
+    | '/projects/$projectId/dashboard'
+    | '/projects/$projectId/gantt'
+    | '/projects/$projectId/members'
+    | '/projects/$projectId/tickets'
+    | '/projects/$projectId/wbs'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/projects/$projectId' | '/projects/$projectId/dashboard'
+  to:
+    | '/'
+    | '/projects/$projectId'
+    | '/projects/$projectId/dashboard'
+    | '/projects/$projectId/gantt'
+    | '/projects/$projectId/members'
+    | '/projects/$projectId/tickets'
+    | '/projects/$projectId/wbs'
   id:
     | '__root__'
     | '/'
     | '/projects/$projectId'
     | '/projects/$projectId/dashboard'
+    | '/projects/$projectId/gantt'
+    | '/projects/$projectId/members'
+    | '/projects/$projectId/tickets'
+    | '/projects/$projectId/wbs'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -79,6 +135,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProjectsProjectIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/projects/$projectId/wbs': {
+      id: '/projects/$projectId/wbs'
+      path: '/wbs'
+      fullPath: '/projects/$projectId/wbs'
+      preLoaderRoute: typeof ProjectsProjectIdWbsRouteImport
+      parentRoute: typeof ProjectsProjectIdRoute
+    }
+    '/projects/$projectId/tickets': {
+      id: '/projects/$projectId/tickets'
+      path: '/tickets'
+      fullPath: '/projects/$projectId/tickets'
+      preLoaderRoute: typeof ProjectsProjectIdTicketsRouteImport
+      parentRoute: typeof ProjectsProjectIdRoute
+    }
+    '/projects/$projectId/members': {
+      id: '/projects/$projectId/members'
+      path: '/members'
+      fullPath: '/projects/$projectId/members'
+      preLoaderRoute: typeof ProjectsProjectIdMembersRouteImport
+      parentRoute: typeof ProjectsProjectIdRoute
+    }
+    '/projects/$projectId/gantt': {
+      id: '/projects/$projectId/gantt'
+      path: '/gantt'
+      fullPath: '/projects/$projectId/gantt'
+      preLoaderRoute: typeof ProjectsProjectIdGanttRouteImport
+      parentRoute: typeof ProjectsProjectIdRoute
+    }
     '/projects/$projectId/dashboard': {
       id: '/projects/$projectId/dashboard'
       path: '/dashboard'
@@ -91,10 +175,18 @@ declare module '@tanstack/react-router' {
 
 interface ProjectsProjectIdRouteChildren {
   ProjectsProjectIdDashboardRoute: typeof ProjectsProjectIdDashboardRoute
+  ProjectsProjectIdGanttRoute: typeof ProjectsProjectIdGanttRoute
+  ProjectsProjectIdMembersRoute: typeof ProjectsProjectIdMembersRoute
+  ProjectsProjectIdTicketsRoute: typeof ProjectsProjectIdTicketsRoute
+  ProjectsProjectIdWbsRoute: typeof ProjectsProjectIdWbsRoute
 }
 
 const ProjectsProjectIdRouteChildren: ProjectsProjectIdRouteChildren = {
   ProjectsProjectIdDashboardRoute: ProjectsProjectIdDashboardRoute,
+  ProjectsProjectIdGanttRoute: ProjectsProjectIdGanttRoute,
+  ProjectsProjectIdMembersRoute: ProjectsProjectIdMembersRoute,
+  ProjectsProjectIdTicketsRoute: ProjectsProjectIdTicketsRoute,
+  ProjectsProjectIdWbsRoute: ProjectsProjectIdWbsRoute,
 }
 
 const ProjectsProjectIdRouteWithChildren =
