@@ -7,6 +7,7 @@ import {
   GanttChart,
   Hourglass,
   LayoutGrid,
+  ListTree,
   Ticket,
   TrendingUp,
   Users,
@@ -183,20 +184,21 @@ export function ProjectDashboardHub({
         aria-label="プロジェクト内の画面"
       >
         <Link
-          to="/projects/$projectId/wbs"
+          to="/projects/$projectId/schedule"
           params={{ projectId }}
           className={navItemClass}
         >
           <LayoutGrid className="size-4 shrink-0 opacity-80" />
-          WBS
+          <GanttChart className="size-4 shrink-0 opacity-80" />
+          <span className="whitespace-nowrap">WBS・ガント</span>
         </Link>
         <Link
-          to="/projects/$projectId/gantt"
+          to="/projects/$projectId/wbs/edit"
           params={{ projectId }}
           className={navItemClass}
         >
-          <GanttChart className="size-4 shrink-0 opacity-80" />
-          ガントチャート
+          <ListTree className="size-4 shrink-0 opacity-80" />
+          <span className="whitespace-nowrap">WBS 編集</span>
         </Link>
         <Link
           to="/projects/$projectId/tickets"

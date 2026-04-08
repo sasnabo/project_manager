@@ -1,24 +1,23 @@
-import { createFileRoute, Link } from '@tanstack/react-router'
+import {
+  Outlet,
+  createFileRoute,
+  redirect,
+} from '@tanstack/react-router'
 
 export const Route = createFileRoute('/projects/$projectId/wbs')({
-  component: WbsPage,
+  beforeLoad: ({ location, params }) => {
+    // `/wbs/edit` は WBS 編集画面。それ以外の `/wbs` はガント一体画面へ寄せる
+    if (/\/wbs\/edit\/?$/.test(location.pathname)) {
+      return
+    }
+    throw redirect({
+      to: '/projects/$projectId/schedule',
+      params: { projectId: params.projectId },
+    })
+  },
+  component: WbsLayout,
 })
 
-function WbsPage() {
-  const { projectId } = Route.useParams()
-  return (
-    <div className="mx-auto max-w-3xl space-y-4 p-6">
-      <Link
-        to="/projects/$projectId/dashboard"
-        params={{ projectId }}
-        className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-      >
-        ← ダッシュボード
-      </Link>
-      <h1 className="text-2xl font-semibold tracking-tight">WBS</h1>
-      <p className="text-sm text-muted-foreground">
-        この画面はこれから実装予定です。
-      </p>
-    </div>
-  )
+function WbsLayout() {
+  return <Outlet />
 }

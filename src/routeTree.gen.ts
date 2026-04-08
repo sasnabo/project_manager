@@ -13,9 +13,11 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as ProjectsProjectIdRouteImport } from './routes/projects/$projectId'
 import { Route as ProjectsProjectIdWbsRouteImport } from './routes/projects/$projectId/wbs'
 import { Route as ProjectsProjectIdTicketsRouteImport } from './routes/projects/$projectId/tickets'
+import { Route as ProjectsProjectIdScheduleRouteImport } from './routes/projects/$projectId/schedule'
 import { Route as ProjectsProjectIdMembersRouteImport } from './routes/projects/$projectId/members'
 import { Route as ProjectsProjectIdGanttRouteImport } from './routes/projects/$projectId/gantt'
 import { Route as ProjectsProjectIdDashboardRouteImport } from './routes/projects/$projectId/dashboard'
+import { Route as ProjectsProjectIdWbsEditRouteImport } from './routes/projects/$projectId/wbs/edit'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -38,6 +40,12 @@ const ProjectsProjectIdTicketsRoute =
     path: '/tickets',
     getParentRoute: () => ProjectsProjectIdRoute,
   } as any)
+const ProjectsProjectIdScheduleRoute =
+  ProjectsProjectIdScheduleRouteImport.update({
+    id: '/schedule',
+    path: '/schedule',
+    getParentRoute: () => ProjectsProjectIdRoute,
+  } as any)
 const ProjectsProjectIdMembersRoute =
   ProjectsProjectIdMembersRouteImport.update({
     id: '/members',
@@ -55,6 +63,12 @@ const ProjectsProjectIdDashboardRoute =
     path: '/dashboard',
     getParentRoute: () => ProjectsProjectIdRoute,
   } as any)
+const ProjectsProjectIdWbsEditRoute =
+  ProjectsProjectIdWbsEditRouteImport.update({
+    id: '/edit',
+    path: '/edit',
+    getParentRoute: () => ProjectsProjectIdWbsRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -62,8 +76,10 @@ export interface FileRoutesByFullPath {
   '/projects/$projectId/dashboard': typeof ProjectsProjectIdDashboardRoute
   '/projects/$projectId/gantt': typeof ProjectsProjectIdGanttRoute
   '/projects/$projectId/members': typeof ProjectsProjectIdMembersRoute
+  '/projects/$projectId/schedule': typeof ProjectsProjectIdScheduleRoute
   '/projects/$projectId/tickets': typeof ProjectsProjectIdTicketsRoute
-  '/projects/$projectId/wbs': typeof ProjectsProjectIdWbsRoute
+  '/projects/$projectId/wbs': typeof ProjectsProjectIdWbsRouteWithChildren
+  '/projects/$projectId/wbs/edit': typeof ProjectsProjectIdWbsEditRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -71,8 +87,10 @@ export interface FileRoutesByTo {
   '/projects/$projectId/dashboard': typeof ProjectsProjectIdDashboardRoute
   '/projects/$projectId/gantt': typeof ProjectsProjectIdGanttRoute
   '/projects/$projectId/members': typeof ProjectsProjectIdMembersRoute
+  '/projects/$projectId/schedule': typeof ProjectsProjectIdScheduleRoute
   '/projects/$projectId/tickets': typeof ProjectsProjectIdTicketsRoute
-  '/projects/$projectId/wbs': typeof ProjectsProjectIdWbsRoute
+  '/projects/$projectId/wbs': typeof ProjectsProjectIdWbsRouteWithChildren
+  '/projects/$projectId/wbs/edit': typeof ProjectsProjectIdWbsEditRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -81,8 +99,10 @@ export interface FileRoutesById {
   '/projects/$projectId/dashboard': typeof ProjectsProjectIdDashboardRoute
   '/projects/$projectId/gantt': typeof ProjectsProjectIdGanttRoute
   '/projects/$projectId/members': typeof ProjectsProjectIdMembersRoute
+  '/projects/$projectId/schedule': typeof ProjectsProjectIdScheduleRoute
   '/projects/$projectId/tickets': typeof ProjectsProjectIdTicketsRoute
-  '/projects/$projectId/wbs': typeof ProjectsProjectIdWbsRoute
+  '/projects/$projectId/wbs': typeof ProjectsProjectIdWbsRouteWithChildren
+  '/projects/$projectId/wbs/edit': typeof ProjectsProjectIdWbsEditRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -92,8 +112,10 @@ export interface FileRouteTypes {
     | '/projects/$projectId/dashboard'
     | '/projects/$projectId/gantt'
     | '/projects/$projectId/members'
+    | '/projects/$projectId/schedule'
     | '/projects/$projectId/tickets'
     | '/projects/$projectId/wbs'
+    | '/projects/$projectId/wbs/edit'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -101,8 +123,10 @@ export interface FileRouteTypes {
     | '/projects/$projectId/dashboard'
     | '/projects/$projectId/gantt'
     | '/projects/$projectId/members'
+    | '/projects/$projectId/schedule'
     | '/projects/$projectId/tickets'
     | '/projects/$projectId/wbs'
+    | '/projects/$projectId/wbs/edit'
   id:
     | '__root__'
     | '/'
@@ -110,8 +134,10 @@ export interface FileRouteTypes {
     | '/projects/$projectId/dashboard'
     | '/projects/$projectId/gantt'
     | '/projects/$projectId/members'
+    | '/projects/$projectId/schedule'
     | '/projects/$projectId/tickets'
     | '/projects/$projectId/wbs'
+    | '/projects/$projectId/wbs/edit'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -149,6 +175,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProjectsProjectIdTicketsRouteImport
       parentRoute: typeof ProjectsProjectIdRoute
     }
+    '/projects/$projectId/schedule': {
+      id: '/projects/$projectId/schedule'
+      path: '/schedule'
+      fullPath: '/projects/$projectId/schedule'
+      preLoaderRoute: typeof ProjectsProjectIdScheduleRouteImport
+      parentRoute: typeof ProjectsProjectIdRoute
+    }
     '/projects/$projectId/members': {
       id: '/projects/$projectId/members'
       path: '/members'
@@ -170,23 +203,43 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProjectsProjectIdDashboardRouteImport
       parentRoute: typeof ProjectsProjectIdRoute
     }
+    '/projects/$projectId/wbs/edit': {
+      id: '/projects/$projectId/wbs/edit'
+      path: '/edit'
+      fullPath: '/projects/$projectId/wbs/edit'
+      preLoaderRoute: typeof ProjectsProjectIdWbsEditRouteImport
+      parentRoute: typeof ProjectsProjectIdWbsRoute
+    }
   }
 }
+
+interface ProjectsProjectIdWbsRouteChildren {
+  ProjectsProjectIdWbsEditRoute: typeof ProjectsProjectIdWbsEditRoute
+}
+
+const ProjectsProjectIdWbsRouteChildren: ProjectsProjectIdWbsRouteChildren = {
+  ProjectsProjectIdWbsEditRoute: ProjectsProjectIdWbsEditRoute,
+}
+
+const ProjectsProjectIdWbsRouteWithChildren =
+  ProjectsProjectIdWbsRoute._addFileChildren(ProjectsProjectIdWbsRouteChildren)
 
 interface ProjectsProjectIdRouteChildren {
   ProjectsProjectIdDashboardRoute: typeof ProjectsProjectIdDashboardRoute
   ProjectsProjectIdGanttRoute: typeof ProjectsProjectIdGanttRoute
   ProjectsProjectIdMembersRoute: typeof ProjectsProjectIdMembersRoute
+  ProjectsProjectIdScheduleRoute: typeof ProjectsProjectIdScheduleRoute
   ProjectsProjectIdTicketsRoute: typeof ProjectsProjectIdTicketsRoute
-  ProjectsProjectIdWbsRoute: typeof ProjectsProjectIdWbsRoute
+  ProjectsProjectIdWbsRoute: typeof ProjectsProjectIdWbsRouteWithChildren
 }
 
 const ProjectsProjectIdRouteChildren: ProjectsProjectIdRouteChildren = {
   ProjectsProjectIdDashboardRoute: ProjectsProjectIdDashboardRoute,
   ProjectsProjectIdGanttRoute: ProjectsProjectIdGanttRoute,
   ProjectsProjectIdMembersRoute: ProjectsProjectIdMembersRoute,
+  ProjectsProjectIdScheduleRoute: ProjectsProjectIdScheduleRoute,
   ProjectsProjectIdTicketsRoute: ProjectsProjectIdTicketsRoute,
-  ProjectsProjectIdWbsRoute: ProjectsProjectIdWbsRoute,
+  ProjectsProjectIdWbsRoute: ProjectsProjectIdWbsRouteWithChildren,
 }
 
 const ProjectsProjectIdRouteWithChildren =

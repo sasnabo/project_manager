@@ -3,7 +3,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { cn } from '@/shared/utils'
 
-const COLLAPSED_STORAGE_KEY = 'zen-left-nav-collapsed'
+const COLLAPSED_STORAGE_KEY = 'tarot-left-nav-collapsed'
 
 /** サイドバー1行。`to` / `params` は TanStack Router の `Link` にそのまま渡す */
 export type LeftNavItem = {
